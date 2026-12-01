@@ -48,20 +48,32 @@ export async function middleware(request: NextRequest) {
   }
 
   // Determine if this request targets the Admin panel
-  const isLocalDev =
-    host.includes('localhost') || host.includes('127.0.0.1');
+  const cleanHost = host.split(':')[0];
+  const isPlatformOrLocalHost =
+    cleanHost.includes('localhost') ||
+    cleanHost.includes('127.0.0.1') ||
+    cleanHost.endsWith('.onrender.com') ||
+    cleanHost.endsWith('.netlify.app') ||
+    cleanHost.endsWith('.vercel.app');
   const isAdminRoute = adminDomain || pathname.startsWith('/admin');
 
   if (!isAdminRoute) {
     return NextResponse.next();
   }
 
-  // In production on main domain, redirect /admin/* to admin subdomain if configured
-  if (!adminDomain && !isLocalDev && pathname.startsWith('/admin')) {
+  // Only redirect /admin/* to admin subdomain when served on a custom public domain
+  if (!adminDomain && !isPlatformOrLocalHost && pathname.startsWith('/admin')) {
     const adminBase = process.env.NEXT_PUBLIC_ADMIN_URL;
     if (adminBase && adminBase.startsWith('http')) {
-      const targetPath = pathname.replace(/^\/admin/, '') || '/';
-      return NextResponse.redirect(new URL(targetPath, adminBase));
+      try {
+        const parsed = new URL(adminBase);
+        if (parsed.hostname.startsWith('admin.')) {
+          const targetPath = pathname.replace(/^\/admin/, '') || '/';
+          return NextResponse.redirect(new URL(targetPath, adminBase));
+        }
+      } catch {
+        // Ignore malformed NEXT_PUBLIC_ADMIN_URL
+      }
     }
   }
 

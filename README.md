@@ -51,3 +51,16 @@ npm run dev
 npm run build
 npm run start
 ```
+
+### ५. Render र Netlify डिप्लोयमेन्ट (आफ्नै डोमेन बिना पनि तुरुन्त चल्ने)
+- **Render (`render.yaml`):**
+  1. Render Dashboard → **New + → Blueprint** (वा **Web Service**) मा `SidL340/bdnstar` जडान गर्नुहोस्।
+  2. Build Command: `npm ci && npx prisma generate && npm run build` | Start Command: `npm run start`।
+  3. Environment Variables मा Supabase, Prisma, `JWT_SECRET`, र SMTP मानहरू भर्नुहोस् (`NEXT_PUBLIC_SITE_URL` मा Render को `.onrender.com` URL राख्न सक्नुहुन्छ, र एडमिन प्यानल सिधै `https://your-app.onrender.com/admin` मा खुल्नेछ)।
+- **Netlify (`netlify.toml`):**
+  1. Netlify Dashboard → **Add new site → Import an existing project** मा `SidL340/bdnstar` छान्नुहोस्।
+  2. `netlify.toml` ले स्वचालित रूपमा `@netlify/plugin-nextjs` र `npx prisma generate && npm run build` सेट गर्छ।
+  3. Site Configuration → Environment variables मा आवश्यक कुञ्जीहरू थप्नुहोस् (एडमिन प्यानल `https://your-site.netlify.app/admin` मा खुल्नेछ)।
+- **पछि व्यक्तिगत डोमेन जोड्दा (`brightstaryouthclub.com.np` + `admin.brightstaryouthclub.com`):**
+  दुवै डोमेन एउटै Render/Netlify साइटमा जोडी `NEXT_PUBLIC_SITE_URL=https://brightstaryouthclub.com.np` र `NEXT_PUBLIC_ADMIN_URL=https://admin.brightstaryouthclub.com` सेट गर्नुहोस्।
+
