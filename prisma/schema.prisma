@@ -1,0 +1,231 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model SiteSetting {
+  id                Int      @id @default(1)
+  club_name_np      String   @default("ब्राइट स्टार युवा क्लब")
+  tagline_np        String   @default("युवा एकता, सामाजिक रूपान्तरण र समृद्ध समुदायको निर्माण")
+  address_np        String   @default("वृन्दावन नगरपालिका वडा नं. १, रौतहट")
+  ward_no_np        String   @default("वडा नं. १")
+  district_np       String   @default("रौतहट जिल्ला, मधेश प्रदेश, नेपाल")
+  phone             String   @default("+977-9800000000")
+  email             String   @default("info@brightstaryouthclub.com.np")
+  map_embed_url     String   @default("")
+  hero_title_np     String   @default("ब्राइट स्टार युवा क्लबमा यहाँहरूलाई हार्दिक स्वागत छ")
+  hero_subtitle_np  String   @default("वृन्दावन नगरपालिका वडा नं. १, रौतहटको सामाजिक, शैक्षिक, खेलकुद तथा सामुदायिक विकासमा समर्पित सक्रिय युवा संस्था।")
+  hero_image_url    String   @default("")
+  logo_url          String   @default("")
+  about_title_np    String   @default("हाम्रो बारेमा")
+  about_text_np     String   @default("")
+  mission_np        String   @default("")
+  vision_np         String   @default("")
+  bidhan_pdf_url    String   @default("")
+  facebook_page_url String   @default("https://www.facebook.com/brightstaryouthclub")
+  footer_text_np    String   @default("© २०८३ ब्राइट स्टार युवा क्लब, वृन्दावन नगरपालिका वडा नं. १, रौतहट। सर्वाधिकार सुरक्षित।")
+  updated_at        DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("site_settings")
+}
+
+model MembershipType {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title_np      String
+  fee_amount_np String
+  duration_np   String
+  benefits_np   Json     @default("[]")
+  is_active     Boolean  @default(true)
+  display_order Int      @default(0)
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+  members       Member[]
+
+  @@map("membership_types")
+}
+
+model Member {
+  id                 String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  membership_id      String?         @unique
+  full_name_np       String
+  father_name_np     String
+  dob                String
+  gender_np          String
+  address_np         String
+  ward_no_np         String
+  phone              String
+  email              String?         @default("")
+  blood_group        String?         @default("")
+  occupation_np      String?         @default("")
+  citizenship_no     String?         @default("")
+  photo_url          String?         @default("")
+  membership_type_id String?         @db.Uuid
+  membership_type    MembershipType? @relation(fields: [membership_type_id], references: [id], onDelete: SetNull)
+  status             String          @default("pending")
+  joined_date_bs     String?         @default("")
+  valid_until_bs     String?         @default("")
+  created_at         DateTime        @default(now()) @db.Timestamptz(6)
+
+  @@index([status])
+  @@index([membership_id])
+  @@map("members")
+}
+
+model CommitteeMember {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  full_name_np   String
+  designation_np String
+  tenure_bs      String
+  category       String   @default("current")
+  phone          String?  @default("")
+  photo_url      String?  @default("")
+  bio_np         String?  @default("")
+  display_order  Int      @default(0)
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([category, display_order])
+  @@map("committee_members")
+}
+
+model Event {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title_np        String
+  slug            String   @unique
+  description_np  String
+  event_date_bs   String
+  location_np     String
+  cover_image_url String?  @default("")
+  status          String   @default("upcoming")
+  is_featured     Boolean  @default(false)
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([status, is_featured])
+  @@map("events")
+}
+
+model Work {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title_np        String
+  category_np     String
+  description_np  String
+  impact_stats_np String?  @default("")
+  date_bs         String
+  image_url       String?  @default("")
+  is_published    Boolean  @default(true)
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([is_published, category_np])
+  @@map("works")
+}
+
+model GalleryAlbum {
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title_np        String
+  description_np  String?        @default("")
+  event_date_bs   String
+  cover_image_url String?        @default("")
+  created_at      DateTime       @default(now()) @db.Timestamptz(6)
+  photos          GalleryPhoto[]
+
+  @@map("gallery_albums")
+}
+
+model GalleryPhoto {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  album_id      String       @db.Uuid
+  album         GalleryAlbum @relation(fields: [album_id], references: [id], onDelete: Cascade)
+  image_url     String
+  caption_np    String?      @default("")
+  display_order Int          @default(0)
+  created_at    DateTime     @default(now()) @db.Timestamptz(6)
+
+  @@index([album_id, display_order])
+  @@map("gallery_photos")
+}
+
+model Notice {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title_np          String
+  content_np        String
+  notice_type_np    String   @default("सूचना")
+  attachment_url    String?  @default("")
+  published_date_bs String
+  is_pinned         Boolean  @default(false)
+  is_published      Boolean  @default(true)
+  created_at        DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([is_published, is_pinned])
+  @@map("notices")
+}
+
+model Meeting {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  meeting_no_np   String
+  title_np        String
+  meeting_date_bs String
+  location_np     String
+  agenda_np       String
+  decisions_np    String
+  attachment_url  String?  @default("")
+  is_published    Boolean  @default(true)
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("meetings")
+}
+
+model Testimonial {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  person_name_np     String
+  designation_org_np String
+  message_np         String
+  photo_url          String?  @default("")
+  is_approved        Boolean  @default(true)
+  display_order      Int      @default(0)
+  created_at         DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("testimonials")
+}
+
+model BidhanSection {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  chapter_no_np String
+  title_np      String
+  content_np    String
+  display_order Int      @default(0)
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("bidhan_sections")
+}
+
+model FacebookPost {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title_np       String
+  post_url       String
+  embed_code     String?  @default("")
+  summary_np     String
+  posted_date_bs String
+  is_featured    Boolean  @default(false)
+  display_order  Int      @default(0)
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("facebook_posts")
+}
+
+model ContactQuery {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sender_name_np String
+  phone          String
+  email          String?   @default("")
+  subject_np     String
+  message_np     String
+  is_read        Boolean   @default(false)
+  admin_reply_np String?   @default("")
+  replied_at     DateTime? @db.Timestamptz(6)
+  created_at     DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@map("contact_queries")
+}
